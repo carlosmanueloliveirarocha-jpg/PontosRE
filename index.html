@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff6b00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Consulta os teus pontos da Tabela de Mérito Running Espinho" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Pontos | Running Espinho</title>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05e00;
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --text: #ffffff;
+      --muted: #aaaaaa;
+      --success: #22c55e;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      line-height: 1.5;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-top: 12px;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--primary);
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid #333;
+      background: #111;
+      color: var(--text);
+      font-size: 1.05rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: transparent;
+      border: 2px solid #444;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .result {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .result.show { display: block; }
+
+    .person {
+      background: #222;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .person .name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .person .stats {
+      display: flex;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .person .stats strong {
+      color: var(--success);
+      font-size: 1.2rem;
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 12px 0;
+      min-height: 24px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #444;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #555;
+      font-size: 0.8rem;
+    }
+
+    .install-hint {
+      background: #1e2a1e;
+      border: 1px solid #2e4a2e;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #a3e0a3;
+      display: none;
+    }
+
+    .install-hint.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Pontos</h1>
+    <p>Running Espinho · Tabela de Mérito</p>
+  </div>
+
+  <div class="install-hint" id="installHint">
+    📱 Para instalar como app: no Chrome → menu ⋮ → “Adicionar ao ecrã inicial”
+  </div>
+
+  <div class="card">
+    <label for="lista">Lista de pontos</label>
+    <select id="lista">
+      <option value="https://runningespinho.pt/wp-content/uploads/2026/11/20261115-myRE-Pontos-1.pdf">15/11/2026 (atual)</option>
+      <option value="custom">Outra URL (personalizada)...</option>
+    </select>
+
+    <div id="customUrlBox" style="display:none; margin-top:12px;">
+      <label for="customUrl">URL do PDF</label>
+      <input type="text" id="customUrl" placeholder="https://...pdf" />
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="nome">Introduza o nome</label>
+    <input type="text" id="nome" placeholder="Ex: Sofia Martins" autocomplete="off" />
+    <button id="btnProcurar">Procurar pontos</button>
+    <button class="secondary" id="btnAbrir">Abrir PDF no navegador</button>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="result" id="result">
+    <div class="card" id="resultCard"></div>
+  </div>
+
+  <div class="footer">
+    Dados oficiais de runningespinho.pt<br>
+    App não oficial · Uso pessoal
+  </div>
+
+  <!-- pdf.js local (melhor compatibilidade com Brave e ficheiros locais) -->
+  <script type="module">
+    import * as pdfjsLib from "./lib/pdf.min.mjs";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "./lib/pdf.worker.min.mjs";
+
+    const listaEl = document.getElementById("lista");
+    const customUrlBox = document.getElementById("customUrlBox");
+    const customUrlEl = document.getElementById("customUrl");
+    const nomeEl = document.getElementById("nome");
+    const btnProcurar = document.getElementById("btnProcurar");
+    const btnAbrir = document.getElementById("btnAbrir");
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result");
+    const resultCard = document.getElementById("resultCard");
+
+    // Aviso se estiver a correr em ficheiro local
+    if (location.protocol === "file:") {
+      const hint = document.getElementById("installHint");
+      if (hint) {
+        hint.innerHTML = "⚠️ A correr em modo local. No Brave: desliga os Shields (ícone do leão) se a pesquisa falhar.";
+        hint.classList.add("show");
+      }
+    }
+
+    listaEl.addEventListener("change", () => {
+      customUrlBox.style.display = listaEl.value === "custom" ? "block" : "none";
+    });
+
+    function getSelectedUrl() {
+      if (listaEl.value === "custom") {
+        return customUrlEl.value.trim();
+      }
+      return listaEl.value;
+    }
+
+    btnAbrir.addEventListener("click", () => {
+      const url = getSelectedUrl();
+      if (!url) {
+        alert("Escolhe ou introduz uma URL válida.");
+        return;
+      }
+      window.open(url, "_blank");
+    });
+
+    btnProcurar.addEventListener("click", async () => {
+      const nome = nomeEl.value.trim();
+      const url = getSelectedUrl();
+
+      if (!nome) {
+        alert("Introduz um nome.");
+        return;
+      }
+      if (!url || !url.startsWith("http")) {
+        alert("URL inválida.");
+        return;
+      }
+
+      btnProcurar.disabled = true;
+      resultEl.classList.remove("show");
+      statusEl.innerHTML = '<span class="spinner"></span> A descarregar e analisar o PDF...';
+
+      try {
+        const entries = await extractFromPdf(url);
+        statusEl.textContent = `${entries.length} participantes encontrados`;
+
+        const query = nome.toLowerCase();
+        const found = entries.filter(e => e.nome.toLowerCase().includes(query));
+
+        if (found.length === 0) {
+          resultCard.innerHTML = `<p style="color:var(--muted);text-align:center;">Nenhum resultado para “${nome}”</p>`;
+        } else {
+          resultCard.innerHTML = found.map(e => `
+            <div class="person">
+              <div class="name">${e.nome}</div>
+              <div class="stats">
+                <span>Treinos: <strong>${e.treinos}</strong></span>
+                <span>Pontos: <strong>${e.pontos}</strong></span>
+              </div>
+            </div>
+          `).join("");
+        }
+        resultEl.classList.add("show");
+      } catch (err) {
+        console.error(err);
+        statusEl.innerHTML = `
+          Erro ao processar o PDF (comum no Brave com ficheiros locais).<br>
+          <small style="color:#aaa">
+            1. Desliga os Shields do Brave (ícone do leão)<br>
+            2. Ou usa o botão <b>Abrir PDF no navegador</b>
+          </small>`;
+      } finally {
+        btnProcurar.disabled = false;
+      }
+    });
+
+    nomeEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") btnProcurar.click();
+    });
+
+    async function extractFromPdf(url) {
+      const proxies = [
+        url, // tentativa direta
+        `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://cors-anywhere.herokuapp.com/${url}`
+      ];
+
+      let lastError = null;
+      let pdf = null;
+
+      for (const pdfUrl of proxies) {
+        try {
+          statusEl.innerHTML = `<span class="spinner"></span> A tentar carregar PDF...`;
+          const loadingTask = pdfjsLib.getDocument({
+            url: pdfUrl,
+            withCredentials: false,
+            useSystemFonts: true,
+          });
+          pdf = await loadingTask.promise;
+          break; // sucesso
+        } catch (err) {
+          console.warn("Falha ao carregar:", pdfUrl, err);
+          lastError = err;
+        }
+      }
+
+      if (!pdf) {
+        throw lastError || new Error("Não foi possível carregar o PDF");
+      }
+
+      const entries = [];
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const fullText = content.items.map(item => item.str).join(" ");
+
+        const regex = /([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.'-]+?)\s+(\d{1,3})\s+(\d{1,3})(?=\s+[A-Za-zÀ-ÿ]|$)/g;
+        let match;
+        while ((match = regex.exec(fullText)) !== null) {
+          const nome = match[1].trim();
+          if (nome.length < 3) continue;
+          const lower = nome.toLowerCase();
+          if (lower.includes("participante") || lower.includes("tabela") || lower.includes("mérito")) continue;
+
+          const treinos = parseInt(match[2], 10);
+          const pontos = parseInt(match[3], 10);
+          if (treinos > 80 || pontos > 300) continue;
+
+          entries.push({ nome, treinos, pontos });
+        }
+      }
+
+      // Remover duplicados
+      const unique = [];
+      const seen = new Set();
+      for (const e of entries) {
+        const key = e.nome.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push(e);
+        }
+      }
+      return unique;
+    }
+
+    // Dica de instalação em mobile (quando não é file://)
+    if (location.protocol !== "file:" && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      document.getElementById("installHint").classList.add("show");
+    }
+
+    // Service Worker só funciona em http/https
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
